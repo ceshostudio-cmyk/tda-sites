@@ -33,6 +33,10 @@ export default async (req) => {
   const answers = {};
   for (const [k, v] of Object.entries(body.answers || {}).slice(0, 12)) answers[clip(k, 30)] = clip(v, 200);
   const card = leadCard(quiz, answers, contact, site.agent.shortName);
+  const languages = site.agent.leadLanguages || [];
+  const language = languages.includes(body.language) ? body.language : '';
+  // HOT-lead emails go to everyone on the team (config: agent.notifyEmails), or the main email.
+  const notify = (site.agent.notifyEmails?.length ? site.agent.notifyEmails : [site.agent.email]).filter((e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e || '')).slice(0, 5);
 
   const row = {
     received: new Date().toISOString(),
@@ -47,6 +51,9 @@ export default async (req) => {
     nextStep: card.next,
     page: clip(body.page, 200),
     agent: site.agent.name,
+    language,
+    assignedTo: '',
+    notify,
   };
 
   const url = process.env.SHEET_WEBHOOK_URL;

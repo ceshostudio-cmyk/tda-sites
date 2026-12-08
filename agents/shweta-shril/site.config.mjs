@@ -39,6 +39,10 @@ export default {
     bookingUrl: '',
     mlsAgents: ['Shweta Khajanchi', 'Shril Panchigar'], // confirm against CRMLS
     languages: 'We work in English, Hindi, Gujarati, Urdu and Spanish.',
+    // Choices for "Preferred language" on the quiz contact step. One or none = field hidden.
+    leadLanguages: ['English', 'Hindi', 'Gujarati', 'Urdu', 'Spanish'],
+    // Who gets an email for every HOT lead. Add Shril's email once we have it.
+    notifyEmails: ['shwetarealtor@gmail.com'],
   },
 
   hero: {

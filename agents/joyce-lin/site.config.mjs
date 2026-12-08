@@ -44,6 +44,10 @@ export default {
     // Agent names or IDs exactly as they appear in CRMLS. Powers "Recently sold".
     mlsAgents: ['Joyce Lin'],
     languages: 'Joyce is fluent in Mandarin. 我們提供中文服務。',
+    // Choices for "Preferred language" on the quiz contact step. One or none = field hidden.
+    leadLanguages: ['English', 'Mandarin'],
+    // Who gets an email for every HOT lead. Empty = the main email above.
+    notifyEmails: [],
   },
 
   hero: {

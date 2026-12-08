@@ -93,8 +93,10 @@
         + '<label>First name<input name="name" autocomplete="given-name" required value="' + esc(q.contact.name || '') + '"></label>'
         + '<label>Email<input name="email" type="email" autocomplete="email" value="' + esc(q.contact.email || '') + '"></label>'
         + '<label><span>Mobile <span class="opt">(optional, for a quick text)</span></span><input name="phone" type="tel" autocomplete="tel" value="' + esc(q.contact.phone || '') + '"></label>'
+        + ((S.languages || []).length > 1 ? '<label>Preferred language<select name="language">' + S.languages.map(function (l) {
+            return '<option' + (q.contact.language === l ? ' selected' : '') + '>' + esc(l) + '</option>'; }).join('') + '</select></label>' : '')
         + '<input class="hp" name="company" tabindex="-1" autocomplete="off" aria-hidden="true">'
-        + '<p class="q-consent">By sending, you agree that ' + esc(A.name) + ' may contact you by email, phone or text about your request.</p>'
+        + '<p class="q-consent">By sending, you agree that ' + esc(A.name) + ' may contact you by email, phone or text about your request. Reply STOP to opt out of texts. <a href="/privacy/">Privacy policy</a></p>'
         + '<p class="form-msg" role="alert"></p>'
         + '<div class="q-nav"><button type="button" class="q-back">Back</button>'
         + '<span><button type="button" class="q-skip">Skip and show my result</button> <button type="submit" class="btn">Show my result</button></span></div>'
@@ -153,7 +155,7 @@
       gate.addEventListener('submit', function (e) {
         e.preventDefault();
         var msg = $('.form-msg', gate), btn = $('button[type=submit]', gate);
-        var v = { name: gate.name.value.trim(), email: gate.email.value.trim(), phone: gate.phone.value.trim(), company: gate.company.value };
+        var v = { name: gate.name.value.trim(), email: gate.email.value.trim(), phone: gate.phone.value.trim(), language: gate.language ? gate.language.value : '', company: gate.company.value };
         q.contact = v;
         if (!v.name) { msg.textContent = 'Add your first name.'; gate.name.focus(); return; }
         if (!v.email && v.phone.replace(/\D/g, '').length < 10) { msg.textContent = 'Add an email or a mobile number so ' + WE.we + ' can send your result.'; gate.email.focus(); return; }

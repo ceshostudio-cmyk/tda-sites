@@ -338,6 +338,73 @@ function hoodIndex() {
     + header('hoods') + body + footer();
 }
 
+/* ---------- privacy policy ---------- */
+
+// Plain-language policy for what these sites actually collect. Update PRIVACY_UPDATED
+// whenever the wording or the data the site collects changes.
+const PRIVACY_UPDATED = 'December 8, 2026';
+const PROVIDER = 'célabs';
+
+function privacy() {
+  const who = a.name;
+  const langs = (a.leadLanguages || []).length > 1;
+  const body = `
+<main id="main" class="wrap legal">
+  <h1>Privacy policy</h1>
+  <p class="updated">Effective ${esc(PRIVACY_UPDATED)}</p>
+  <p>This website belongs to ${esc(who)}${a.brokerage ? `, affiliated with ${esc(a.brokerage)}` : ''}. This page explains what information the site collects, why, and the choices you have. Questions? Email <a href="mailto:${esc(a.email)}">${esc(a.email)}</a> or call <a href="tel:${esc(a.phoneE164)}">${esc(a.phone)}</a>.</p>
+
+  <h2>What we collect</h2>
+  <ul>
+    <li><strong>What you type into a form or quiz:</strong> your first name, email, mobile number, your answers (for example ZIP code, home type, budget or timeline)${langs ? ', your preferred language' : ''}, and the page you were on.</li>
+    <li><strong>Market report signups:</strong> your email address.</li>
+    <li><strong>Basic technical data:</strong> like any website, our hosting provider receives your IP address and browser details when pages load. We don't use advertising or tracking cookies, and we don't run analytics that follow you across other sites.</li>
+  </ul>
+  <p>You can use the quizzes and see your results without giving any contact information.</p>
+
+  <h2>How we use it</h2>
+  <ul>
+    <li>To answer your request, send your results and follow up by email, phone or text.</li>
+    <li>To send the monthly market report, if you signed up for it.</li>
+    <li>To keep the site working and secure.</li>
+  </ul>
+  <p>We do not sell your personal information, and we do not share it for advertising.</p>
+
+  <h2>Who helps us run the site</h2>
+  <p>These service providers handle information only to provide their service to ${esc(who)}:</p>
+  <ul>
+    <li><strong>${esc(PROVIDER)}</strong> builds and maintains this website and its lead tools.</li>
+    <li><strong>Netlify</strong> hosts the website.</li>
+    <li><strong>Google</strong> stores form submissions in Google Sheets and serves the site's fonts.</li>
+    <li><strong>Repliers</strong> supplies the MLS listing data shown on the site. It does not receive the information you type into forms.</li>
+  </ul>
+  <p>We may also disclose information if the law requires it.</p>
+
+  <h2>Texts and emails</h2>
+  <p>If you give us your mobile number, we may text you about your request. Reply STOP to stop texts at any time. Every email has a way to unsubscribe, or you can ask us directly.</p>
+
+  <h2>Your choices</h2>
+  <p>You can ask to see, correct or delete the information we have about you by emailing <a href="mailto:${esc(a.email)}">${esc(a.email)}</a>. We'll respond within 45 days. California residents may have additional rights under state law, and we won't treat you differently for using them.</p>
+
+  <h2>How long we keep it</h2>
+  <p>We keep your information while we're helping you and for a reasonable time after, unless you ask us to delete it sooner or the law requires us to keep it longer.</p>
+
+  <h2>Do Not Track</h2>
+  <p>Because this site doesn't track you across other websites, it works the same whether or not your browser sends a Do Not Track signal.</p>
+
+  <h2>Children</h2>
+  <p>This site is meant for adults. We don't knowingly collect information from anyone under 16.</p>
+
+  <h2>Changes</h2>
+  <p>If we change this policy, we'll post the new version on this page with a new effective date.</p>
+
+  <h2>Contact</h2>
+  <p>${esc(who)}${a.office ? `<br>${esc(a.office)}` : ''}<br><a href="mailto:${esc(a.email)}">${esc(a.email)}</a><br><a href="tel:${esc(a.phoneE164)}">${esc(a.phone)}</a></p>
+</main>`;
+  return head({ title: `Privacy policy | ${a.name}`, description: `How ${a.name} collects and uses information on this website.`, path: '/privacy/' })
+    + header('') + body + footer();
+}
+
 function notFound() {
   return head({ title: `Page not found | ${a.name}`, description: 'This page does not exist.', path: '/404', noindex: true })
     + header('') + `<main id="main" class="wrap page-head"><h1>This page doesn't exist.</h1><p class="lede">Try the homepage or call ${esc(a.phone)}.</p><p><a class="btn" href="/">Go to the homepage</a></p></main>` + footer();
@@ -349,9 +416,10 @@ write('index.html', home());
 write('sell/index.html', sell());
 write('neighborhoods/index.html', hoodIndex());
 config.neighborhoods.forEach((h) => write(`neighborhoods/${h.slug}/index.html`, hoodPage(h)));
+write('privacy/index.html', privacy());
 write('404.html', notFound());
 
-const urls = ['/', '/sell/', '/neighborhoods/', ...config.neighborhoods.map((h) => `/neighborhoods/${h.slug}/`)];
+const urls = ['/', '/sell/', '/neighborhoods/', ...config.neighborhoods.map((h) => `/neighborhoods/${h.slug}/`), '/privacy/'];
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${config.site.url}${u}</loc></url>`).join('\n')}\n</urlset>\n`);
 write('robots.txt', process.env.INDEXABLE === 'true'
   ? `User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: ${config.site.url}/sitemap.xml\n`

@@ -54,6 +54,8 @@ google-sheet/Code.gs             Apps Script that writes leads to the Sheet
 
 If you change the script later, use **Deploy → Manage deployments → Edit → New version** so the URL stays the same.
 
+**December 2026 update:** Code.gs now adds **Language** and **Assigned to** columns (older Sheets get the new headers automatically) and emails HOT leads to everyone in `agent.notifyEmails`. Paste the new Code.gs into each agent's Apps Script, keep their SECRET, then deploy a new version. Until then the old script keeps working; it just ignores the new fields.
+
 ## Environment variables
 
 | Name | What it does | Required |

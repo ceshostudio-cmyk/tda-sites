@@ -19,6 +19,7 @@ export function clientData() {
     neighborhoods: config.neighborhoods.map((n) => ({ slug: n.slug, name: n.name, city: n.city, medianPrice: n.medianPrice, match: n.match })),
     budgets: config.matchBudgets.map((b) => ({ label: b.label, min: b.min, max: Number.isFinite(b.max) ? b.max : null })),
     areas: config.matchAreas,
+    languages: config.agent.leadLanguages || [],
   };
 }
 
@@ -93,7 +94,7 @@ export function footer() {
     </div>
     <div class="foot-legal">
       ${licenses().map((l) => `<p>${esc(l)}</p>`).join('')}
-      <p>Equal Housing Opportunity.</p>
+      <p>Equal Housing Opportunity. <a href="/privacy/">Privacy policy</a></p>
       <p>&copy; ${year} ${esc(a.name)}</p>
     </div>
   </div>

@@ -8,7 +8,8 @@
  */
 const SECRET = 'change-me-to-a-long-random-string';
 const SHEET_NAME = 'Leads';
-const NOTIFY_EMAIL = ''; // optional: an address that gets an email for HOT leads
+const NOTIFY_EMAIL = ''; // optional: one more address that gets HOT-lead emails
+// The website also sends the team's emails (agent.notifyEmails in site.config.mjs).
 
 const COLUMNS = [
   ['received', 'Received'],
@@ -23,6 +24,8 @@ const COLUMNS = [
   ['nextStep', 'Next step'],
   ['page', 'Page'],
   ['agent', 'Site'],
+  ['language', 'Language'],
+  ['assignedTo', 'Assigned to'],
 ];
 
 function doPost(e) {
@@ -34,9 +37,11 @@ function doPost(e) {
     const row = COLUMNS.map(([key]) => (key === 'received' ? new Date(lead.received || Date.now()) : String(lead[key] || '')));
     sheet.appendRow(row);
     colorScore(sheet, sheet.getLastRow(), lead.score);
-    if (NOTIFY_EMAIL && lead.score === 'HOT') {
-      MailApp.sendEmail(NOTIFY_EMAIL, `HOT lead: ${lead.name} (${lead.segment})`,
-        `${lead.name}\n${lead.phone}\n${lead.email}\n\n${lead.answers}\n\nOpener: ${lead.opener}\nNext: ${lead.nextStep}`);
+    const to = recipients(lead.notify);
+    if (to && lead.score === 'HOT') {
+      MailApp.sendEmail(to, `HOT lead: ${lead.name} (${lead.segment})`,
+        `${lead.name}\n${lead.phone}\n${lead.email}${lead.language ? `\nPrefers ${lead.language}` : ''}\n\n${lead.answers}`
+        + `\n\nOpener: ${lead.opener}\nNext: ${lead.nextStep}\n\nOpen the Sheet to claim it in "Assigned to": ${SpreadsheetApp.getActiveSpreadsheet().getUrl()}`);
     }
     return out({ ok: true });
   } catch (err) {
@@ -48,12 +53,21 @@ function getSheet() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   let sheet = ss.getSheetByName(SHEET_NAME);
   if (!sheet) sheet = ss.insertSheet(SHEET_NAME);
-  if (sheet.getLastRow() === 0) {
-    sheet.appendRow(COLUMNS.map(([, label]) => label));
+  // Writes the header row. Also adds labels for new columns to older Sheets.
+  const header = sheet.getRange(1, 1, 1, COLUMNS.length);
+  const labels = COLUMNS.map(([, label]) => label);
+  if (header.getValues()[0].join('|') !== labels.join('|')) {
+    header.setValues([labels]).setFontWeight('bold');
     sheet.setFrozenRows(1);
-    sheet.getRange(1, 1, 1, COLUMNS.length).setFontWeight('bold');
   }
   return sheet;
+}
+
+// Team emails sent by the website, plus NOTIFY_EMAIL. Comma-separated, max 6.
+function recipients(list) {
+  const all = [].concat(Array.isArray(list) ? list : [], NOTIFY_EMAIL ? [NOTIFY_EMAIL] : [])
+    .map((e) => String(e).trim()).filter((e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e));
+  return [...new Set(all)].slice(0, 6).join(',');
 }
 
 function colorScore(sheet, row, score) {
@@ -70,6 +84,6 @@ function testLead() {
   doPost({ postData: { contents: JSON.stringify({ secret: SECRET, lead: {
     received: new Date().toISOString(), score: 'WARM', segment: 'Seller', name: 'Test Lead',
     email: 'test@example.com', phone: '', area: '92618', answers: 'type: Condo; timeline: 3–6 months',
-    opener: 'Test opener', nextStep: 'Delete this row', page: '/', agent: 'Test',
+    opener: 'Test opener', nextStep: 'Delete this row', page: '/', agent: 'Test', language: 'English',
   } }) } });
 }
