@@ -1,14 +1,14 @@
 // Copies one agent's config and photos into the template before the build.
-// Netlify sets AGENT (e.g. AGENT=joyce-lin) per site. Locally: AGENT=joyce-lin node prepare.mjs
+// The agent comes from AGENT, or from the Netlify site name (see agent.mjs).
+// Locally: AGENT=joyce-lin node prepare.mjs
 import fs from 'node:fs';
 import path from 'node:path';
+import { agentsDir, agents, resolveAgent } from './agent.mjs';
 
-const agent = process.env.AGENT;
-const agentsDir = path.resolve('..', 'agents');
-const list = fs.readdirSync(agentsDir).filter((d) => fs.existsSync(path.join(agentsDir, d, 'site.config.mjs')));
-
-if (!agent || !list.includes(agent)) {
-  console.error(`Set AGENT to one of: ${list.join(', ')}${agent ? ` (got "${agent}")` : ''}.`);
+const agent = resolveAgent();
+if (!agent) {
+  console.error(`Can't tell which agent to build. Name the Netlify site after an agent folder (e.g. ${agents[0]}-site), or set AGENT to one of: ${agents.join(', ')}.`
+    + ` Got AGENT="${process.env.AGENT || ''}", SITE_NAME="${process.env.SITE_NAME || ''}".`);
   process.exit(1);
 }
 

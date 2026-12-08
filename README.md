@@ -19,7 +19,7 @@ agents/<name>/       one agent: site.config.mjs and img/
 | Build command | `node prepare.mjs && node build.mjs` |
 | Publish directory | `template/public` |
 | Functions directory | `template/netlify/functions` |
-| Env: `AGENT` | the folder name, e.g. `joyce-lin` |
+| Site name | `<agent folder>-site`, e.g. `joyce-lin-site` (or set env `AGENT` to the folder name) |
 
 Plus the usual variables: `REPLIERS_API_KEY`, `REPLIERS_SANDBOX`, `SHEET_WEBHOOK_URL`, `SHEET_SECRET`, optional `TEAM_AGENTS`, `REPLIERS_BOARD_ID`, `INDEXABLE`. `netlify.toml` in `template/` also skips a deploy when neither the template nor that agent's folder changed.
 
