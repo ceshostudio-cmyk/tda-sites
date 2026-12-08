@@ -1,0 +1,6 @@
+# Made by prepare.mjs and build.mjs on every deploy
+template/site.config.mjs
+template/public/*
+!template/public/assets/
+node_modules/
+.DS_Store
