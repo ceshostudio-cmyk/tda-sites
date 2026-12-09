@@ -1,7 +1,7 @@
 // GET /api/listings
 //   ?mode=search&zip=92618,92620&maxPrice=2000000&minBeds=3&page=1  → homes for sale
 //   ?mode=listed  → the agent's active listings (agent.mlsAgents in site.config.mjs)
-//   ?mode=sold    → the agent's recent sales
+//   ?mode=sold&per=24&page=2 → the agent's recent sales (per: 8 or 24)
 import { repliers, normalize, mlsDisclaimer, ConfigError, SANDBOX } from '../../lib/repliers.mjs';
 import site from '../../site.config.mjs';
 
@@ -45,7 +45,8 @@ export default async (req) => {
   } else if (mode === 'listed' || mode === 'sold') {
     const agents = (process.env.TEAM_AGENTS ? process.env.TEAM_AGENTS.split(',') : site.agent.mlsAgents || []).map((s) => s.trim()).filter(Boolean);
     if (!agents.length) return json({ configured: false, listings: [] }, 200, false);
-    Object.assign(params, { agent: agents, resultsPerPage: 8, pageNum: 1 });
+    // The /sold/ page asks for 24 at a time with ?per=24&page=N; the homepage takes 8.
+    Object.assign(params, { agent: agents, resultsPerPage: q.get('per') === '24' ? 24 : 8, pageNum: int(q.get('page'), 1, 50) || 1 });
     if (mode === 'listed') Object.assign(params, { status: 'A', sortBy: 'createdOnDesc' });
     else Object.assign(params, { status: 'U', lastStatus: 'Sld', sortBy: 'soldDateDesc' });
   } else {

@@ -62,7 +62,7 @@ export function header(active = '') {
         ${link('/sell/', 'Sell', 'sell')}
         ${link('/#search', 'Buy', 'buy')}
         ${link('/neighborhoods/', 'Neighborhoods', 'hoods')}
-        ${link('/#sold', 'Sold', 'sold')}
+        ${link('/sold/', 'Sold', 'sold')}
         ${link('/#about', 'About', 'about')}
       </ul>
     </nav>

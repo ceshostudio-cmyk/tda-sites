@@ -301,3 +301,6 @@ tbody th{font-weight:600}
 .legal p,.legal li{margin-bottom:10px}
 .legal ul{padding-left:1.2em;list-style:disc}
 .foot-legal a{color:inherit}
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.sold-page{padding-bottom:24px}
+.sold-page .search-count{margin:8px 0 20px}

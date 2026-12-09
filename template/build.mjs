@@ -80,7 +80,7 @@ function reportBlock(source) {
 
 function soldBlock() {
   return `<section class="wrap sold" id="sold" aria-labelledby="sold-h" hidden data-team-sold>
-    <div class="sec-head"><h2 id="sold-h">Recently sold by ${esc(a.voice === 'I' ? 'me' : 'the team')}</h2></div>
+    <div class="sec-head"><h2 id="sold-h">Recently sold by ${esc(a.voice === 'I' ? 'me' : 'the team')}</h2><a class="link" href="/sold/">All sold homes</a></div>
     <div class="grid" data-grid></div>
     <p class="mls-disc" data-disc></p>
   </section>`;
@@ -338,6 +338,34 @@ function hoodIndex() {
     + header('hoods') + body + footer();
 }
 
+/* ---------- sold page ---------- */
+
+function soldPage() {
+  const mine = a.voice === 'I' ? 'I' : 'we';
+  const body = `
+<main id="main">
+  <section class="wrap page-head">
+    <h1>Homes ${mine}'ve sold</h1>
+    <p class="lede">Recent sales by ${esc(a.name)}${a.city ? ` in ${esc(a.city)} and across ${esc(a.region || 'the area')}` : ''}, straight from the MLS.</p>
+    <button type="button" class="btn" data-quiz="seller">What's my home worth?</button>
+  </section>
+  <section class="wrap sold-page" aria-labelledby="sp-h" data-sold-page>
+    <h2 id="sp-h" class="visually-hidden">Sold homes</h2>
+    <p class="search-count" role="status" aria-live="polite" data-count>Loading sold homes…</p>
+    <div class="grid" data-grid></div>
+    <p class="more"><button type="button" class="btn btn-line" data-more hidden>Show more sold homes</button></p>
+    <p class="mls-disc" data-disc></p>
+  </section>
+  <section class="wrap closer">
+    <h2>Thinking about selling?</h2>
+    <p>See what homes near you sold for and the timing that fits your plans. Takes about a minute.</p>
+    <button type="button" class="btn" data-quiz="seller">Start my home check</button>
+  </section>
+</main>`;
+  return head({ title: `Homes sold by ${a.name}${a.city ? ` in ${a.city}` : ''}`, description: `Recent home sales by ${a.name}${a.city ? ` in ${a.city} and ${a.region || 'nearby'}` : ''}, from the MLS. Find out what your home is worth.`, path: '/sold/', ld: [agentLd] })
+    + header('sold') + body + footer();
+}
+
 /* ---------- privacy policy ---------- */
 
 // Plain-language policy for what these sites actually collect. Update PRIVACY_UPDATED
@@ -416,10 +444,11 @@ write('index.html', home());
 write('sell/index.html', sell());
 write('neighborhoods/index.html', hoodIndex());
 config.neighborhoods.forEach((h) => write(`neighborhoods/${h.slug}/index.html`, hoodPage(h)));
+write('sold/index.html', soldPage());
 write('privacy/index.html', privacy());
 write('404.html', notFound());
 
-const urls = ['/', '/sell/', '/neighborhoods/', ...config.neighborhoods.map((h) => `/neighborhoods/${h.slug}/`), '/privacy/'];
+const urls = ['/', '/sell/', '/sold/', '/neighborhoods/', ...config.neighborhoods.map((h) => `/neighborhoods/${h.slug}/`), '/privacy/'];
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${config.site.url}${u}</loc></url>`).join('\n')}\n</urlset>\n`);
 write('robots.txt', process.env.INDEXABLE === 'true'
   ? `User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: ${config.site.url}/sitemap.xml\n`

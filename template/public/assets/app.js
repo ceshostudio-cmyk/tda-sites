@@ -310,12 +310,16 @@
   /* ---------------- listings ---------------- */
 
   var SAMPLE = 'Demo: sample listings from the MLS sandbox, not real homes for sale. ';
+  function soldWhen(d) {
+    var t = d ? new Date(d) : null;
+    return t && !isNaN(t) ? t.toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' }) : '';
+  }
   function card(h) {
     var specs = [h.beds && h.beds + ' bd', h.baths && h.baths + ' ba', h.sqft && Math.round(h.sqft).toLocaleString('en-US') + ' sq ft'].filter(Boolean).join(', ');
     var by = [h.agent, h.office].filter(Boolean).join(', ');
     return '<article class="card">'
       + '<div class="card-photo">' + (h.thumb ? '<img src="' + esc(h.thumb) + '" alt="" loading="lazy" onerror="this.remove()">' : '')
-      + (h.sold ? '<span class="badge">Sold</span>' : '') + '</div>'
+      + (h.sold ? '<span class="badge">Sold' + (soldWhen(h.soldDate) ? ' ' + soldWhen(h.soldDate) : '') + '</span>' : '') + '</div>'
       + '<p class="card-price">' + esc(usd(h.price) || 'Price on request') + '</p>'
       + '<h3 class="card-addr"><a href="/homes/' + encodeURIComponent(h.mls) + '">' + esc(h.address) + '</a></h3>'
       + '<p class="card-meta">' + esc([h.city, specs].filter(Boolean).join('. ')) + '</p>'
@@ -368,6 +372,29 @@
       }).catch(function () {});
     });
   });
+
+  var soldPg = $('[data-sold-page]');
+  if (soldPg) {
+    var sg = $('[data-grid]', soldPg), sc = $('[data-count]', soldPg), sm = $('[data-more]', soldPg), sd = $('[data-disc]', soldPg), sp = 1;
+    var loadSold = function () {
+      sm.disabled = true;
+      getJSON('/api/listings?mode=sold&per=24&page=' + sp).then(function (d) {
+        var list = (d && d.configured && d.listings) || [];
+        if (!list.length && sp === 1) {
+          sc.innerHTML = 'Ask ' + WE.us + ' about recent sales near you: call <a href="tel:' + esc(A.phoneE164) + '">' + esc(A.phone) + '</a>.';
+          sm.hidden = true; return;
+        }
+        sg.insertAdjacentHTML('beforeend', list.map(card).join(''));
+        sc.textContent = (d.sample ? SAMPLE : '') + (d.count || list.length).toLocaleString('en-US') + ' recent sales from the MLS';
+        sm.hidden = !(d.numPages > sp);
+        sd.textContent = d.disclaimer || '';
+      }).catch(function () {
+        sc.textContent = 'Sold homes didn’t load. Try again, or call ' + A.phone + '.'; sm.hidden = true;
+      }).then(function () { sm.disabled = false; });
+    };
+    sm.addEventListener('click', function () { sp += 1; loadSold(); });
+    loadSold();
+  }
 
   $$('[data-hood-listings]').forEach(function (sec) {
     var zips = sec.dataset.hoodListings;
