@@ -375,7 +375,7 @@ const PROVIDER = 'célabs';
 
 function privacy() {
   const who = a.name;
-  const langs = (a.leadLanguages || []).length > 1;
+  const langs = true; // every quiz asks for an optional second language
   const body = `
 <main id="main" class="wrap legal">
   <h1>Privacy policy</h1>
@@ -384,7 +384,7 @@ function privacy() {
 
   <h2>What we collect</h2>
   <ul>
-    <li><strong>What you type into a form or quiz:</strong> your first name, email, mobile number, your answers (for example ZIP code, home type, budget or timeline)${langs ? ', your preferred language' : ''}, and the page you were on.</li>
+    <li><strong>What you type into a form or quiz:</strong> your first name, email, mobile number, your answers (for example ZIP code, home type, budget or timeline)${langs ? ', a second language you speak' : ''}, and the page you were on.</li>
     <li><strong>Market report signups:</strong> your email address.</li>
     <li><strong>Basic technical data:</strong> like any website, our hosting provider receives your IP address and browser details when pages load. We don't use advertising or tracking cookies, and we don't run analytics that follow you across other sites.</li>
   </ul>

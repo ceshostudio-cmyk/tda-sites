@@ -93,7 +93,7 @@
         + '<label>First name<input name="name" autocomplete="given-name" required value="' + esc(q.contact.name || '') + '"></label>'
         + '<label>Email<input name="email" type="email" autocomplete="email" value="' + esc(q.contact.email || '') + '"></label>'
         + '<label><span>Mobile <span class="opt">(optional, for a quick text)</span></span><input name="phone" type="tel" autocomplete="tel" value="' + esc(q.contact.phone || '') + '"></label>'
-        + ((S.languages || []).length > 1 ? '<label>Preferred language<select name="language">' + S.languages.map(function (l) {
+        + ((S.languages || []).length ? '<label><span>Second language <span class="opt">(optional)</span></span><select name="language"><option value="">None</option>' + S.languages.map(function (l) {
             return '<option' + (q.contact.language === l ? ' selected' : '') + '>' + esc(l) + '</option>'; }).join('') + '</select></label>' : '')
         + '<input class="hp" name="company" tabindex="-1" autocomplete="off" aria-hidden="true">'
         + '<p class="q-consent">By sending, you agree that ' + esc(A.name) + ' may contact you by email, phone or text about your request. Reply STOP to opt out of texts. <a href="/privacy/">Privacy policy</a></p>'

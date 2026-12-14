@@ -1,5 +1,6 @@
 // Shared page chrome for the build script and the server-rendered listing page.
 import config from '../site.config.mjs';
+import { LANGUAGES } from './languages.mjs';
 
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const ldScript = (o) => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`;
@@ -19,7 +20,7 @@ export function clientData() {
     neighborhoods: config.neighborhoods.map((n) => ({ slug: n.slug, name: n.name, city: n.city, medianPrice: n.medianPrice, match: n.match })),
     budgets: config.matchBudgets.map((b) => ({ label: b.label, min: b.min, max: Number.isFinite(b.max) ? b.max : null })),
     areas: config.matchAreas,
-    languages: config.agent.leadLanguages || [],
+    languages: LANGUAGES,
   };
 }
 

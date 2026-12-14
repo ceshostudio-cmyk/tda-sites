@@ -3,6 +3,7 @@
 // (through the Apps Script web app in /google-sheet). Any webhook that
 // accepts JSON works the same way: Zapier, Make, a CRM, a TDA endpoint.
 import site from '../../site.config.mjs';
+import { LANGUAGES } from '../../lib/languages.mjs';
 import { SEGMENTS, leadCard, answersLine } from '../../lib/leads.mjs';
 
 const reply = (body, status = 200) => new Response(JSON.stringify(body), {
@@ -33,7 +34,7 @@ export default async (req) => {
   const answers = {};
   for (const [k, v] of Object.entries(body.answers || {}).slice(0, 12)) answers[clip(k, 30)] = clip(v, 200);
   const card = leadCard(quiz, answers, contact, site.agent.shortName);
-  const languages = site.agent.leadLanguages || [];
+  const languages = LANGUAGES;
   const language = languages.includes(body.language) ? body.language : '';
   // HOT-lead emails go to everyone on the team (config: agent.notifyEmails), or the main email.
   const notify = (site.agent.notifyEmails?.length ? site.agent.notifyEmails : [site.agent.email]).filter((e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e || '')).slice(0, 5);
