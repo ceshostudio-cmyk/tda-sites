@@ -29,7 +29,7 @@ export default {
     region: 'Orange County',
     phone: '(949) 431-6892',
     phoneE164: '+19494316892',
-    textOk: true,                   // confirm with Shweta
+    textOk: true,                   // confirmed with Shweta, Dec 2026
     email: 'shwetarealtor@gmail.com',
     dre: '',                        // team site: each agent's number is listed under about.people
     brokerage: 'Coldwell Banker Platinum Properties',
@@ -42,7 +42,7 @@ export default {
     // Choices for "Preferred language" on the quiz contact step. One or none = field hidden.
     leadLanguages: ['English', 'Hindi', 'Gujarati', 'Urdu', 'Spanish'],
     // Who gets an email for every HOT lead. Add Shril's email once we have it.
-    notifyEmails: ['shwetarealtor@gmail.com'],
+    notifyEmails: ['shwetarealtor@gmail.com', 'realtorshril@gmail.com'],
   },
 
   hero: {
